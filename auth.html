@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>60-Second Trap · Sign in</title>
+<style>
+html,body{margin:0;height:100%}
+body{display:flex;align-items:center;justify-content:center;background:#BDE7FF;font:500 18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2433}
+.card{background:#fff;border:3px solid #1d2433;border-radius:22px;box-shadow:0 6px 0 #1d2433;padding:28px 26px;max-width:380px;margin:20px;text-align:center}
+h1{font-size:24px;margin:6px 0 8px}
+p{margin:0;color:#4a5468}
+.ic{font-size:44px;line-height:1}
+.sp{width:34px;height:34px;margin:4px auto;border:4px solid #d4e6f3;border-top-color:#3aa76d;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card"><div id="ic" class="sp"></div><h1 id="h">…</h1><p id="p"></p></div>
+<script>
+(function(){
+  var API='https://zqgfgcfdybcouvtdcdnv.supabase.co',KEY='sb_publishable_SbXd442wNIP6FXc1dUU6cw_uBVavH0U';
+  var q=new URLSearchParams(location.search),hq=new URLSearchParams(location.hash.slice(1));
+  var s=q.get('s')||'',code=q.get('code')||'',err=q.get('error_description')||hq.get('error_description')||q.get('error')||hq.get('error');
+  var he=(q.get('l')||navigator.language||'').slice(0,2)==='he';
+  if(he){document.documentElement.lang='he';document.documentElement.dir='rtl'}
+  var T=he?{w:'מתחברים…',okH:'התחברת!',okP:'אפשר לחזור למשחק. ההתקדמות שלך נשמרת עכשיו בחשבון.',okW:'אפשר לסגור את החלון הזה ולחזור למשחק.',bad:'ההתחברות לא הושלמה',badP:'חזור למשחק ונסה שוב.'}
+         :{w:'Signing in…',okH:'You’re signed in!',okP:'Go back to the game. Your progress is now saved to your account.',okW:'You can close this window and go back to the game.',bad:'Sign-in didn’t finish',badP:'Go back to the game and try again.'};
+  var $=function(i){return document.getElementById(i)};
+  function show(ok){$('ic').className='ic';$('ic').textContent=ok?'✅':'⚠️';$('h').textContent=ok?T.okH:T.bad;$('p').textContent=ok?(window.opener?T.okW:T.okP):T.badP}
+  $('h').textContent=T.w;
+  if(err||!s||!code){show(false);return}
+  try{if(window.opener)window.opener.postMessage({type:'trap60-auth',s:s,code:code},'*')}catch(e){}
+  fetch(API+'/rest/v1/rpc/put_auth_code',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_state:s,p_code:code})})
+    .then(function(r){show(r.ok||!!window.opener);if(window.opener)setTimeout(function(){try{window.close()}catch(e){}},1500)})
+    .catch(function(){show(!!window.opener)});
+  history.replaceState(null,'',location.pathname);
+})();
+</script>
+</body>
+</html>
